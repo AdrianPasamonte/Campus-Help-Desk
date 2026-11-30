@@ -751,41 +751,36 @@ $("registerForm").addEventListener(
     });
 
 
+    // Supabase may represent a repeat signup as a user with no identities.
+    const existingAccount = ["user_already_exists", "email_exists"].includes(error?.code)
+      || (!error && data?.user?.identities?.length === 0);
+    if (existingAccount) {
+      $("registerError").textContent = "This email is already registered. Sign in or use Forgot password.";
+      $("regEmail").focus();
+      return;
+    }
     if (error) {
-
-      $("registerError").textContent =
-        error.message;
-
+      $("registerError").textContent = error.message;
       return;
     }
 
-
     e.target.reset();
+    $("loginEmail").value = email;
+    $("loginPass").value = "";
+    $("loginError").textContent = "";
+    $("loginMessage").textContent = "";
+    showAuthView("loginView");
 
-    $("loginEmail").value =
-      email;
-
-    $("registerView")
-      .classList.add("hidden");
-
-    $("loginView")
-      .classList.remove("hidden");
-
-
-    if (data.session) {
-
-      await sb.auth.signOut();
-
+    if (data?.session) {
+      await sb.auth.signOut({ scope: "local" });
       await window.HelpdeskDialogs.alert(
         "Account created! You can log in now."
       );
-
     } else {
-
       await window.HelpdeskDialogs.alert(
-        "Account created! Check your email to confirm it, then log in."
+        "Check your inbox for a confirmation link, then sign in.",
+        { title: "Check your email" }
       );
-
     }
 
   }
