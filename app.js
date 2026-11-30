@@ -48,14 +48,19 @@
 const SUPABASE_URL = "https://ppoedvtnrlnsmingqbqd.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ItU-NTNi7kllbS2J9aHgVg_vlPU-8RD";
 
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const authLink = new URLSearchParams(window.location.hash.slice(1));
+const isRecoveryLink = new URLSearchParams(window.location.search).get("recovery") === "1" || authLink.get("type") === "recovery";
+const isSignupLink = !isRecoveryLink && (authLink.get("type") === "signup" || authLink.get("error_code") === "otp_expired");
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { detectSessionInUrl: !isSignupLink },
+});
 // ---------- Helpers ----------
 
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
 let authSessionSequence = 0;
-let recoveryMode = !!window.location && (new URLSearchParams(window.location.search).get("recovery") === "1" || new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery");
+let recoveryMode = isRecoveryLink;
 let recoveryUserId = null;
 let recoverySending = false;
 let passwordResetting = false;
@@ -1868,6 +1873,29 @@ $("backFromReset").addEventListener("click",async()=>{
 // ---------- RESTORE LOGIN ----------
 
 (async function init() {
+  if (isSignupLink) {
+    const accessToken = authLink.get("access_token");
+    authLink.delete("access_token");
+    authLink.delete("refresh_token");
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    showAuthView("loginView");
+
+    if (accessToken) {
+      $("loginMessage").textContent = "Checking email confirmation…";
+      const { data, error } = await sb.auth.getUser(accessToken);
+      if (currentUser || $("loginView").classList.contains("hidden")) return;
+
+      $("loginMessage").textContent = "";
+      if (!error && data?.user?.email_confirmed_at) {
+        if (!$("loginEmail").value) $("loginEmail").value = data.user.email || "";
+        $("loginMessage").textContent = "Your email is confirmed. Sign in to continue.";
+        return;
+      }
+    }
+
+    $("loginError").textContent = "This confirmation link is invalid or expired. If you’ve already confirmed your email, you can sign in.";
+    return;
+  }
 
   const {
     data

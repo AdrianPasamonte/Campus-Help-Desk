@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HelpDesk Pro - Ticketing System</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=email-confirmation">
 
 </head>
 
@@ -47,6 +47,7 @@
         <div id="loginView">
           <h2>Welcome back</h2>
           <p class="sub">Sign in to get help and track your requests.</p>
+          <p id="loginMessage" class="login-status" role="status"></p>
 
           <form id="loginForm">
             <div class="field">
@@ -60,7 +61,7 @@
             </div>
 
             <button class="primary" type="submit">Login</button>
-            <div id="loginError" class="error"></div><p id="loginMessage" class="field-hint" role="status" aria-live="polite"></p>
+            <div id="loginError" class="error" role="alert"></div>
           </form>
 
           <button id="showForgotPassword" class="auth-text-button" type="button">Forgot password?</button>
@@ -710,7 +711,7 @@
   <div class="actions"><button id="actionDialogCancel" class="btn" type="button">Cancel</button><button id="actionDialogAccept" class="btn blue" type="button">OK</button></div>
 </dialog>
 <script src="vendor/supabase.min.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=email-confirmation"></script>
 
 </body>
 </html>
