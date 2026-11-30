@@ -694,6 +694,10 @@ $("loginForm").addEventListener(
 
 // ---------- REGISTER ----------
 
+function isSchoolEmail(email) {
+  return /^[^\s@]+@(?:[a-z0-9-]+\.)*edu\.ph$/i.test(email.trim());
+}
+
 $("registerForm").addEventListener(
   "submit",
   async e => {
@@ -712,6 +716,12 @@ $("registerForm").addEventListener(
       $("regEmail")
         .value
         .trim();
+
+    if (!isSchoolEmail(email)) {
+      $("registerError").textContent = "Please enter a valid school email address ending in .edu.ph.";
+      $("regEmail").focus();
+      return;
+    }
 
 
     const {
@@ -768,7 +778,7 @@ $("registerForm").addEventListener(
     } else {
 
       await window.HelpdeskDialogs.alert(
-        'Account created! Check your email to confirm it, then log in. (To skip this, turn off "Confirm email" in Supabase Authentication settings.)'
+        "Account created! Check your email to confirm it, then log in."
       );
 
     }
@@ -1747,6 +1757,9 @@ $("saveProfile").addEventListener("click", async () => {
   $("profileMessage").textContent = "";
   if (!name || name.length > 150 || !email || !$("profileEmail").reportValidity()) {
     $("profileMessage").textContent = "Enter a name (up to 150 characters) and a valid email address."; return;
+  }
+  if (currentUser.role === "student" && email.toLowerCase() !== (currentUser.email || "").toLowerCase() && !isSchoolEmail(email)) {
+    $("profileMessage").textContent = "Please enter a valid school email address ending in .edu.ph."; return;
   }
   const actorId = currentUser.id;
   profileSaving = true;
