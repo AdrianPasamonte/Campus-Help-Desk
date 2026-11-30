@@ -740,6 +740,7 @@ $("registerForm").addEventListener(
         $("regPass").value,
 
       options: {
+        emailRedirectTo: new URL("app.html", window.location.href).href,
         data: {
           full_name:
             $("regName")
